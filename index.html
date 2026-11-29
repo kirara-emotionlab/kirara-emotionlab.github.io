@@ -83,6 +83,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* vision */
 #vision{height:calc(800*var(--u))}
 .r{background:var(--gray);outline:1px solid #8a8a8a;outline-offset:-1px;will-change:transform}
+.vi{display:block;object-fit:fill;mix-blend-mode:multiply;will-change:transform;pointer-events:none}
+.vsw{will-change:transform}
+.vsw2{width:100%;height:100%;transform-origin:64% 7%;animation:vsw 4.2s ease-in-out infinite}
+.vsw2 .vi{transform-origin:50% 0;animation:vsk 3.7s ease-in-out infinite}
+.vsw.flut .vsw2{animation:vfl 1.3s cubic-bezier(.3,.6,.4,1)}
+@keyframes vsw{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.4deg) translateY(1.5px)}}
+@keyframes vsk{0%,100%{transform:skewX(-.8deg) scaleY(1)}50%{transform:skewX(1.4deg) scaleY(.99)}}
+@keyframes vfl{0%{transform:rotate(-2.2deg)}12%{transform:rotate(5.5deg)}28%{transform:rotate(-4.5deg)}46%{transform:rotate(3deg)}64%{transform:rotate(-2deg)}82%{transform:rotate(1deg)}100%{transform:rotate(-2.2deg)}}
+@media (prefers-reduced-motion:reduce){.vsw2,.vsw2 .vi{animation:none!important}}
 .c{will-change:transform}
 .idx a{display:block;text-decoration:none;margin-top:.35em}
 .idx a span{color:var(--blue);text-decoration:underline;text-underline-offset:.18em}
@@ -796,9 +805,11 @@ function loop(t){
 size();label();requestAnimationFrame(loop);
 
 /* ---- vision rects ---- */
-const RECTS=[[601,151,164,230,1],[673,132,102,72,.6],[783,65,96,121,1.4],[894,150,52,36,.8],[713,407,36,50,.5],[732,437,51,35,.5],[670,535,72,103,.9],[1116,565,229,178,.7],[1070,646,121,97,1.1],[1319,676,51,35,1.3],[1311,291,51,37,1.6]];
-const ACC=[[601,145,64,12,'var(--lime)',1],[946,150,10,36,'var(--mag)',.8],[698,396,52,12,'#000',.5],[692,408,10,10,'#000',.5],[698,525,50,10,'var(--mag)',.9],[1070,636,46,10,'var(--lime)',1.1],[1146,636,46,10,'var(--lime)',1.1],[1356,565,10,10,'#000',.7],[1345,576,10,10,'#000',.7],[1311,281,51,10,'var(--blue)',1.6],[1363,292,10,10,'var(--blue)',1.6]];
-$('#rects').innerHTML=RECTS.map(r=>`<div class="r abs box" data-p="${r[4]}" style="--x:${r[0]};--y:${r[1]};--w:${r[2]};--h:${r[3]}"></div>`).join('')+ACC.map(a=>`<div class="c abs box" data-p="${a[5]}" style="--x:${a[0]};--y:${a[1]};--w:${a[2]};--h:${a[3]};background:${a[4]}"></div>`).join('')+`<div class="r abs box" style="--x:807;--y:657;--w:51;--h:35"></div>`;
+const VIMG=[[782.6,65.0,96.8,121.0,'a',1.4],[590.0,121.8,190.6,270.1,'b1',1,1],[691.7,391.9,88.9,80.5,'b2',1],[893.7,149.5,62.7,36.5,'c',0.8],[1310.9,280.3,63.2,47.9,'d',1.6],[677.4,524.2,72.1,123.9,'e',0.9],[1070.0,564.2,300.2,178.7,'f',0.7],[807.3,656.1,51.3,36.5,'g',0]];
+$('#rects').innerHTML=VIMG.map(r=>r[6]?`<div class="vsw abs box" data-p="${r[5]}" style="--x:${r[0]};--y:${r[1]};--w:${r[2]};--h:${r[3]}"><div class="vsw2"><img class="vi" src="vision/${r[4]}.png" alt="" style="width:100%;height:100%"></div></div>`
+ :`<img class="vi abs box" src="vision/${r[4]}.png" alt="" ${r[5]?`data-p="${r[5]}"`:''} style="--x:${r[0]};--y:${r[1]};--w:${r[2]};--h:${r[3]}">`).join('');
+/* the taped note sways a little, as if hanging in a draught; touching it makes it flutter */
+document.querySelectorAll('.vsw').forEach(el=>{const run=()=>{if(RM||el.classList.contains('flut'))return;el.classList.add('flut');setTimeout(()=>el.classList.remove('flut'),1300)};el.addEventListener('pointerenter',run)});
 const par=[...document.querySelectorAll('#rects [data-p]')];
 const vis=$('#vision');
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.35}).observe($('#paras'));
