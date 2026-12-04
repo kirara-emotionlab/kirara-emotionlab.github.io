@@ -161,6 +161,10 @@ h2.ph span:nth-child(2){padding-left:calc(54*var(--u))}
 .fd.gulp{animation:gulp .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes gulp{40%{transform:scale(1.12,.9)}}
 .rp{position:absolute;left:50%;top:50%;width:0;height:0}
+.vp{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}
+.vp img{position:absolute;left:calc(var(--ox)*var(--u) - var(--w)*var(--u)/2);top:calc(var(--oy)*var(--u) - var(--h)*var(--u)/2);width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));max-width:none;opacity:0;mix-blend-mode:multiply;
+ transform:translate(calc(var(--ox)*var(--u)*-1),calc(var(--oy)*var(--u)*-1 + 10*var(--u))) scale(.08) rotate(calc(var(--r)*-3));transition:transform .3s cubic-bezier(.5,0,.75,0),opacity .2s .1s}
+.fd.lab.open .vp img{opacity:1;transform:rotate(var(--r));transition:transform .62s cubic-bezier(.25,1.65,.45,1) var(--d),opacity .12s var(--d)}
 .rl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:-1}
 .rl line{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .45s .1s}
 .fd.open .rl line{stroke-dashoffset:0}
@@ -917,9 +921,11 @@ const N=[
 const HEX={devo:'#a000ff',lab:'#2a12c8',lost:'#00b8b4',pride:'#ff2b55',over:'#9bbf00',casc:'#3fbf00',glit:'#ff2fd0'};
 const WORDS={devo:['IMBALANCE','UNILATERAL','ATTACHMENT','EXHAUSTION','DEPLETION'],lab:['SOUND','PERCEPTION','EMOTION','STRUCTURE','TRANSLATION'],lost:['EMPTINESS','OSCILLATE','DRIFTING','RESONANCE','DISPERSE'],pride:['ELEVATION','FRICTION','OVERHEAT','FIXATION','RUPTURE'],over:['SATURATION','COLLISION','NOISE FLOOR','DENSITY','OVERFLOW'],casc:['TENSION','THRESHOLD','CHAIN','RELEASE','AFTERGLOW'],glit:['SPIKE','STUTTER','SKIP','FLICKER','ANOMALY']};
 const OFF={devo:[[-215,-70],[-95,-165]],lab:[[-170,-125],[150,-140]],lost:[[-78,-112],[205,-22]],pride:[[-215,-30],[-70,-130]],over:[[40,-140],[200,-60]],casc:[[-200,-90],[-50,-170]],glit:[[-200,-60],[160,-80]]};
+/* the KIRARA: LAB folder holds the vision-page material: on hover it spills out, piece by piece */
+const LABV=[['poster',-195,-150,93,133,-6],['a',-70,-195,68,85,4],['c',45,-185,63,37,-3],['d',150,-160,63,48,7],['f',215,-35,135,80,3],['e',-235,15,43,74,-8],['b2',-125,100,53,48,5],['g',125,100,51,37,-4]];
 const gEl=$('#graph'),ln=$('#lines');
 const folder=n=>`<div class="fd ${n.id=='lab'?'lab':''}" style="--c:${n.c}"><i class="tab"></i><i class="bk"></i><i class="pp"></i><i class="pp p2"></i><i class="fr"><svg><use href="#ast2"/></svg></i>
- ${n.id=='lab'?'':`<div class="rp"><svg class="rl"></svg>${[0,1].map(k=>`<button class="thumb" data-k="${k}" style="--ox:${OFF[n.id][k][0]};--oy:${OFF[n.id][k][1]};--d:${k*70}ms" aria-label="Open report ${n.no} page ${k+1} in 3D"><img alt=""></button>`).join('')}</div>`}</div>`;
+ ${n.id=='lab'?`<div class="vp" aria-hidden="true">${LABV.map((v,k)=>`<img src="vision/${v[0]}.png" alt="" style="--ox:${v[1]};--oy:${v[2]};--w:${v[3]};--h:${v[4]};--r:${v[5]}deg;--d:${k*65}ms">`).join('')}</div>`:`<div class="rp"><svg class="rl"></svg>${[0,1].map(k=>`<button class="thumb" data-k="${k}" style="--ox:${OFF[n.id][k][0]};--oy:${OFF[n.id][k][1]};--d:${k*70}ms" aria-label="Open report ${n.no} page ${k+1} in 3D"><img alt=""></button>`).join('')}</div>`}</div>`;
 gEl.insertAdjacentHTML('beforeend',N.map(n=>`<div class="node ${n.id=='lab'?'lab':''}" tabindex="0" role="button" aria-label="${n.id=='lab'?'KIRARA: LAB — archive centre':`Report ${n.no} ${n.n} — open folder`}" data-id="${n.id}">${folder(n)}<span>${n.n}</span><em class="val"></em></div>`).join(''));
 const nodes={};document.querySelectorAll('.node').forEach(el=>nodes[el.dataset.id]=el);
 
@@ -964,7 +970,7 @@ function loadRep(id,k){const key=id+k;return RL[key]||(RL[key]=new Promise(res=>
 function thumbs(id){const el=nodes[id];if(el.dataset.th)return;el.dataset.th=1;
  el.querySelectorAll('.thumb img').forEach((im,k)=>{im.onerror=()=>{const s=document.createElement('canvas');s.width=360;s.height=254;s.getContext('2d').drawImage(report(id,k),0,0,360,254);im.src=s.toDataURL('image/jpeg',.82)};im.src='reports/thumb/'+repName(id,k);loadRep(id,k)})}
 const uk=()=>mob()?.8:innerWidth/1422;
-function openF(id){if(id=='lab')return;thumbs(id);const el=nodes[id],fd=el.querySelector('.fd'),u=uk();
+function openF(id){if(id=='lab'){const el=nodes.lab;Object.keys(nodes).forEach(k=>{if(k!='lab')closeF(k)});el.querySelector('.fd').classList.add('open');el.classList.add('up');return}thumbs(id);const el=nodes[id],fd=el.querySelector('.fd'),u=uk();
  el.querySelector('.rl').innerHTML=OFF[id].map(([x,y])=>`<line x1="0" y1="0" x2="${x*u}" y2="${y*u}" style="stroke:${N.find(x=>x.id==id).c}" stroke-width="1.3" pathLength="1"/>`).join('');
  Object.keys(nodes).forEach(k=>{if(k!=id)closeF(k)});fd.classList.add('open');el.classList.add('up')}
 function closeF(id){const el=nodes[id];el.querySelector('.fd').classList.remove('open');el.classList.remove('up')}
