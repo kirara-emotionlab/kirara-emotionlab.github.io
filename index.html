@@ -449,7 +449,7 @@ Experiments    Sound ,Brain
     <div class="blue" style="padding-left:calc(121*var(--u))">END OF PAGE<br><a href="#top" id="totop">RETURN TO TOP</a></div>
     <div class="blue">:LAB ARCHIVE FOOTER</div>
   </div>
-  <button class="preview abs box" id="preview" style="--x:953;--y:37;--w:454;--h:277" aria-label="Enter the Emotion Lab"><canvas id="pv"></canvas></button>
+  <a class="preview abs box" id="preview" href="https://answjd418-bit.github.io/kirara/" style="--x:953;--y:37;--w:454;--h:277" aria-label="Enter the Emotion Lab"><canvas id="pv"></canvas></a>
   <div class="cap abs" style="--x:953;--y:322;width:calc(454*var(--u))">Click to enter the Emotion Lab and become the next<br>subject of observation.</div>
   <svg id="bigast" class="abs" style="--x:673;--y:650" role="button" tabindex="0" aria-label="Back to top"><use href="#ast2"/></svg>
   <div class="fbot">
@@ -1379,7 +1379,6 @@ function rvFrame(t){if(!RV.on){RV.loop=false;return}
  gl.drawElements(gl.TRIANGLES,RV.idx.length,gl.UNSIGNED_SHORT,0);requestAnimationFrame(rvFrame)}
 $('#rv').addEventListener('click',e=>{if($('#rv').classList.contains('flat')&&e.target.id!='rvread')closeViewer()});
 addEventListener('keydown',e=>{if(!RV.on)return;if(e.key=='Escape')closeViewer();else if(e.key=='ArrowLeft'||e.key=='ArrowRight'){e.preventDefault();flip()}else if(e.key=='Enter'||e.key=='r'||e.key=='R'){RV.read?exitRead():enterRead()}});
-$('#preview').addEventListener('click',()=>{location.href='https://answjd418-bit.github.io/kirara/'});
 
 
 /* ---- footer preview (mini halftone) ---- */
